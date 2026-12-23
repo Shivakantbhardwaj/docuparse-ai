@@ -1,0 +1,53 @@
+# Local development only: the credentials below are defaults, not secrets.
+# `docker compose up -d` starts Postgres + RabbitMQ.
+# `docker compose --profile app up -d --build` also runs the API and worker in containers.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: docuparse
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d docuparse"]
+      interval: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5673:5672"
+      - "15673:15672" # management UI, guest/guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 10
+
+  api:
+    profiles: ["app"]
+    build: .
+    command: ["uvicorn", "docuparse.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: &app-env
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/docuparse
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    ports:
+      - "8000:8000"
+    depends_on: &deps
+      db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  worker:
+    profiles: ["app"]
+    build: .
+    command: ["python", "-m", "docuparse.worker"]
+    environment:
+      <<: *app-env
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-} # a host `ant auth login` profile isn't visible inside the container
+    depends_on: *deps
+
+volumes:
+  pgdata:

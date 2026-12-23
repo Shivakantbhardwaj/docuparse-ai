@@ -1,0 +1,32 @@
+[
+  {
+    "file": "invoice-northwind.pdf",
+    "vendor_name": "Northwind Office Supplies",
+    "document_number": "INV-2026-0415",
+    "document_date": "2026-11-03",
+    "currency": "INR",
+    "line_items": 3,
+    "total": 12150.46,
+    "status": "completed"
+  },
+  {
+    "file": "receipt-blue-kettle.png",
+    "vendor_name": "Blue Kettle Cafe",
+    "document_number": "00872",
+    "document_date": "2026-12-01",
+    "currency": "INR",
+    "line_items": 2,
+    "total": 630.0,
+    "status": "completed"
+  },
+  {
+    "file": "invoice-apex-total-mismatch.pdf",
+    "vendor_name": "Apex Cloud Services",
+    "document_number": "INV-7781",
+    "document_date": "2026-10-15",
+    "currency": "USD",
+    "line_items": 2,
+    "total": 79.12,
+    "status": "needs_review"
+  }
+]
